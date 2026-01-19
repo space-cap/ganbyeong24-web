@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/public/HomePage';
 import { CareRequestPage } from '@/pages/public/CareRequestPage';
 import { CareRequestSuccessPage } from '@/pages/public/CareRequestSuccessPage';
 import { CaregiverRegisterPage } from '@/pages/public/CaregiverRegisterPage';
+import { CaregiverRegisterSuccessPage } from '@/pages/public/CaregiverRegisterSuccessPage';
 import { LoginPage } from '@/pages/admin/LoginPage';
 import { DashboardPage } from '@/pages/admin/DashboardPage';
 
@@ -28,6 +29,10 @@ export const router = createBrowserRouter([
             {
                 path: 'caregiver-register',
                 element: <CaregiverRegisterPage />,
+            },
+            {
+                path: 'caregiver-register/success',
+                element: <CaregiverRegisterSuccessPage />,
             },
         ],
     },
