@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { StructuredData } from '@/components/seo/StructuredData';
 import heroBackground from '@/assets/images/hero-background.png';
 import serviceIllustration from '@/assets/images/service-illustration.png';
 import appMockup from '@/assets/images/app-mockup.png';
@@ -8,6 +9,10 @@ import appMockup from '@/assets/images/app-mockup.png';
 export const HomePage = () => {
     return (
         <div className="min-h-screen">
+            {/* SEO Structured Data */}
+            <StructuredData type="LocalBusiness" />
+            <StructuredData type="Service" />
+            <StructuredData type="Organization" />
             {/* Hero Section */}
             <section className="relative bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-white py-24 md:py-32 overflow-hidden">
                 {/* Background Image */}
