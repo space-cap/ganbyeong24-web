@@ -74,8 +74,7 @@ export const CareRequestsPage = () => {
         // 검색 필터
         if (searchQuery) {
             filtered = filtered.filter((req) =>
-                req.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                req.guardianName?.toLowerCase().includes(searchQuery.toLowerCase())
+                req.patientName.toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
@@ -99,6 +98,10 @@ export const CareRequestsPage = () => {
             console.error('상태 변경 오류:', error);
             showToast(error.message || '상태 변경 중 오류가 발생했습니다.', 'error');
         }
+    };
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString('ko-KR');
     };
 
     if (isLoading) {
@@ -125,7 +128,7 @@ export const CareRequestsPage = () => {
                 <div className="flex-1">
                     <Input
                         label="검색"
-                        placeholder="환자 이름 또는 보호자 이름 검색"
+                        placeholder="환자 이름 검색"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -138,10 +141,11 @@ export const CareRequestsPage = () => {
                     <TableHeader>
                         <TableRow>
                             <TableHead>환자 이름</TableHead>
-                            <TableHead>보호자 이름</TableHead>
+                            <TableHead>나이/성별</TableHead>
+                            <TableHead>병원</TableHead>
+                            <TableHead>병실</TableHead>
                             <TableHead>시작일</TableHead>
-                            <TableHead>종료일</TableHead>
-                            <TableHead>위치</TableHead>
+                            <TableHead>기간</TableHead>
                             <TableHead>상태</TableHead>
                             <TableHead>신청일</TableHead>
                         </TableRow>
@@ -149,7 +153,7 @@ export const CareRequestsPage = () => {
                     <TableBody>
                         {filteredRequests.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                                <TableCell colSpan={8} className="text-center text-gray-500 py-8">
                                     검색 결과가 없습니다
                                 </TableCell>
                             </TableRow>
@@ -160,10 +164,13 @@ export const CareRequestsPage = () => {
                                     onClick={() => handleRowClick(request)}
                                 >
                                     <TableCell className="font-medium">{request.patientName}</TableCell>
-                                    <TableCell>{request.guardianName || '-'}</TableCell>
-                                    <TableCell>{request.careStartDate}</TableCell>
-                                    <TableCell>{request.careEndDate}</TableCell>
-                                    <TableCell className="max-w-xs truncate">{request.location}</TableCell>
+                                    <TableCell>
+                                        {request.patientAge}세 / {request.patientGender === 'male' ? '남성' : '여성'}
+                                    </TableCell>
+                                    <TableCell>{request.hospitalName}</TableCell>
+                                    <TableCell>{request.roomNumber}</TableCell>
+                                    <TableCell>{formatDate(request.startDate)}</TableCell>
+                                    <TableCell>{request.duration}일</TableCell>
                                     <TableCell>
                                         <span
                                             className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${STATUS_COLORS[request.status]
@@ -173,7 +180,7 @@ export const CareRequestsPage = () => {
                                         </span>
                                     </TableCell>
                                     <TableCell>
-                                        {new Date(request.createdAt).toLocaleDateString('ko-KR')}
+                                        {formatDate(request.createdAt)}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -223,42 +230,40 @@ export const CareRequestsPage = () => {
                                 <p className="text-gray-900">{selectedRequest.patientName}</p>
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-gray-700 mb-1">보호자 이름</h3>
-                                <p className="text-gray-900">{selectedRequest.guardianName || '-'}</p>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">나이 / 성별</h3>
+                                <p className="text-gray-900">
+                                    {selectedRequest.patientAge}세 / {selectedRequest.patientGender === 'male' ? '남성' : '여성'}
+                                </p>
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-gray-700 mb-1">환자 상태</h3>
-                                <p className="text-gray-900">{selectedRequest.patientCondition}</p>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">병원명</h3>
+                                <p className="text-gray-900">{selectedRequest.hospitalName}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">병실</h3>
+                                <p className="text-gray-900">{selectedRequest.roomNumber}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">간병 시작일</h3>
+                                <p className="text-gray-900">{formatDate(selectedRequest.startDate)}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">간병 기간</h3>
+                                <p className="text-gray-900">{selectedRequest.duration}일</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-semibold text-gray-700 mb-1">보호자 연락처</h3>
                                 <p className="text-gray-900">
-                                    <a href={`tel:${selectedRequest.guardianPhoneNumber}`} className="text-primary-600 hover:underline">
-                                        {selectedRequest.guardianPhoneNumber}
+                                    <a href={`tel:${selectedRequest.guardianPhone}`} className="text-primary-600 hover:underline">
+                                        {selectedRequest.guardianPhone}
                                     </a>
                                 </p>
                             </div>
-                            <div>
-                                <h3 className="text-sm font-semibold text-gray-700 mb-1">간병 시작일</h3>
-                                <p className="text-gray-900">{selectedRequest.careStartDate}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-semibold text-gray-700 mb-1">간병 종료일</h3>
-                                <p className="text-gray-900">{selectedRequest.careEndDate}</p>
-                            </div>
                         </div>
-                        <div>
-                            <h3 className="text-sm font-semibold text-gray-700 mb-1">병원 위치</h3>
-                            <p className="text-gray-900">{selectedRequest.location}</p>
-                        </div>
-                        {selectedRequest.patientPhoneNumber && (
+                        {selectedRequest.specialNotes && (
                             <div>
-                                <h3 className="text-sm font-semibold text-gray-700 mb-1">환자 연락처</h3>
-                                <p className="text-gray-900">
-                                    <a href={`tel:${selectedRequest.patientPhoneNumber}`} className="text-primary-600 hover:underline">
-                                        {selectedRequest.patientPhoneNumber}
-                                    </a>
-                                </p>
+                                <h3 className="text-sm font-semibold text-gray-700 mb-1">특이사항</h3>
+                                <p className="text-gray-900 whitespace-pre-wrap">{selectedRequest.specialNotes}</p>
                             </div>
                         )}
                         <div>
