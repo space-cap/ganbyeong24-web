@@ -11,17 +11,15 @@ export const createCaregiver = async (
     data: CaregiverFormData
 ): Promise<string> => {
     try {
-        const caregiverData: Omit<Caregiver, 'id'> = {
+        const caregiverData: Omit<Caregiver, 'id' | 'createdAt' | 'updatedAt'> = {
             name: data.name,
             phone: data.phone,
             experience: data.experience,
             hasCertificate: data.hasCertificate,
-            availableRegions: [data.availableRegions], // 배열로 변환
+            availableRegions: data.availableRegions,
             desiredSalary: data.desiredSalary,
             introduction: data.introduction,
             status: 'pending',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
         };
 
         const docRef = await addDoc(
@@ -63,7 +61,7 @@ export const getCaregiver = async (id: string): Promise<Caregiver | null> => {
 };
 
 /**
- * 간병사 정보 수정
+ * 간병사 수정
  */
 export const updateCaregiver = async (
     id: string,
@@ -76,7 +74,7 @@ export const updateCaregiver = async (
             updatedAt: serverTimestamp(),
         });
     } catch (error) {
-        console.error('간병사 정보 수정 오류:', error);
-        throw new Error('간병사 정보 수정 중 오류가 발생했습니다.');
+        console.error('간병사 수정 오류:', error);
+        throw new Error('간병사 수정 중 오류가 발생했습니다.');
     }
 };

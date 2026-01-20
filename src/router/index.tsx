@@ -10,6 +10,7 @@ import { CaregiverRegisterSuccessPage } from '@/pages/public/CaregiverRegisterSu
 import { LoginPage } from '@/pages/admin/LoginPage';
 import { DashboardPage } from '@/pages/admin/DashboardPage';
 import { CareRequestsPage } from '@/pages/admin/CareRequestsPage';
+import { CaregiversPage } from '@/pages/admin/CaregiversPage';
 
 export const router = createBrowserRouter([
     {
@@ -66,7 +67,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: 'caregivers',
-                        element: <div>간병사 관리 (Phase 3)</div>,
+                        element: <CaregiversPage />,
                     },
                 ],
             },
