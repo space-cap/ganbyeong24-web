@@ -1,12 +1,18 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/Button';
 
 export const AdminLayout = () => {
     const navigate = useNavigate();
+    const { signOut } = useAuth();
 
-    const handleLogout = () => {
-        // TODO: Firebase 로그아웃 구현
-        navigate('/admin/login');
+    const handleLogout = async () => {
+        try {
+            await signOut();
+            navigate('/admin/login');
+        } catch (error) {
+            console.error('로그아웃 오류:', error);
+        }
     };
 
     return (

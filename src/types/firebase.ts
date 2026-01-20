@@ -54,7 +54,7 @@ export interface User {
  * Firestore 컬렉션 이름
  */
 export const COLLECTIONS = {
-    CARE_REQUESTS: 'careRequests',
+    CARE_REQUESTS: 'care_requests',
     CAREGIVERS: 'caregivers',
     USERS: 'users',
 } as const;

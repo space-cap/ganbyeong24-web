@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { HomePage } from '@/pages/public/HomePage';
 import { CareRequestPage } from '@/pages/public/CareRequestPage';
 import { CareRequestSuccessPage } from '@/pages/public/CareRequestSuccessPage';
@@ -8,6 +9,7 @@ import { CaregiverRegisterPage } from '@/pages/public/CaregiverRegisterPage';
 import { CaregiverRegisterSuccessPage } from '@/pages/public/CaregiverRegisterSuccessPage';
 import { LoginPage } from '@/pages/admin/LoginPage';
 import { DashboardPage } from '@/pages/admin/DashboardPage';
+import { CareRequestsPage } from '@/pages/admin/CareRequestsPage';
 
 export const router = createBrowserRouter([
     {
@@ -48,7 +50,11 @@ export const router = createBrowserRouter([
                 element: <LoginPage />,
             },
             {
-                element: <AdminLayout />,
+                element: (
+                    <ProtectedRoute>
+                        <AdminLayout />
+                    </ProtectedRoute>
+                ),
                 children: [
                     {
                         path: 'dashboard',
@@ -56,7 +62,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: 'care-requests',
-                        element: <div>간병 신청 관리 (Phase 3)</div>,
+                        element: <CareRequestsPage />,
                     },
                     {
                         path: 'caregivers',
