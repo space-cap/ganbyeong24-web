@@ -5,18 +5,18 @@
  */
 export interface CareRequest {
     id: string;
+    userId: string;
     patientName: string;
-    patientAge: number;
-    patientGender: 'male' | 'female';
-    hospitalName: string;
-    roomNumber: string;
-    startDate: string; // ISO 8601 format
-    duration: number; // 일 단위
-    guardianPhone: string;
-    specialNotes?: string;
+    guardianName: string;
+    patientCondition: string;
+    careStartDate: string; // "YYYY-MM-DD" 형식
+    careEndDate: string; // "YYYY-MM-DD" 형식
+    location: string;
+    patientPhoneNumber?: string | null;
+    guardianPhoneNumber: string;
     status: 'pending' | 'consulting' | 'matched' | 'cancelled';
-    createdAt: string; // ISO 8601 format
-    updatedAt: string; // ISO 8601 format
+    createdAt: any; // Firebase Timestamp
+    updatedAt?: string; // ISO 8601 format
     adminNotes?: string; // 관리자 메모
 }
 

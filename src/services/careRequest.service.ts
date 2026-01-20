@@ -8,22 +8,21 @@ import type { CareRequestFormData } from '@/schemas/careRequest.schema';
  * 간병 신청 생성
  */
 export const createCareRequest = async (
-    data: CareRequestFormData
+    data: CareRequestFormData,
+    userId: string
 ): Promise<string> => {
     try {
-        const careRequestData: Omit<CareRequest, 'id'> = {
+        const careRequestData: Omit<CareRequest, 'id' | 'createdAt'> = {
+            userId,
             patientName: data.patientName,
-            patientAge: data.patientAge,
-            patientGender: data.patientGender,
-            hospitalName: data.hospitalName,
-            roomNumber: data.roomNumber,
-            startDate: data.startDate,
-            duration: data.duration,
-            guardianPhone: data.guardianPhone,
-            specialNotes: data.specialNotes || '',
+            guardianName: data.guardianName,
+            patientCondition: data.patientCondition,
+            careStartDate: data.careStartDate,
+            careEndDate: data.careEndDate,
+            location: data.location,
+            patientPhoneNumber: data.patientPhoneNumber || null,
+            guardianPhoneNumber: data.guardianPhoneNumber,
             status: 'pending',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
         };
 
         const docRef = await addDoc(
@@ -31,7 +30,6 @@ export const createCareRequest = async (
             {
                 ...careRequestData,
                 createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
             }
         );
 
@@ -75,7 +73,7 @@ export const updateCareRequest = async (
         const docRef = doc(db, COLLECTIONS.CARE_REQUESTS, id);
         await updateDoc(docRef, {
             ...data,
-            updatedAt: serverTimestamp(),
+            updatedAt: new Date().toISOString(),
         });
     } catch (error) {
         console.error('간병 신청 수정 오류:', error);
