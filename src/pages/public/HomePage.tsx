@@ -36,7 +36,7 @@ export const HomePage = () => {
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
                                 <Link to="/care-request">
-                                    <Button size="lg" className="w-full sm:w-auto bg-white text-primary-700 hover:bg-gray-100 shadow-lg">
+                                    <Button size="lg" variant="outline" className="w-full sm:w-auto border-2 border-white text-white hover:bg-white hover:text-primary-700 shadow-lg">
                                         🏥 간병 신청하기
                                     </Button>
                                 </Link>
