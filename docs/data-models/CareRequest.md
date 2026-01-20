@@ -14,57 +14,35 @@ care_requests/{documentId}
 | `patientName` | string | ✅ | 환자 이름 | "김철수" |
 | `guardianName` | string | ✅ | 보호자 이름 | "김영희" |
 | `patientCondition` | string | ✅ | 환자 상태/병명 | "뇌졸중 회복 중" |
-| `careStartDate` | string | ✅ | 간병 시작일 | "2026-01-20" |
-| `careEndDate` | string | ✅ | 간병 종료일 | "2026-01-27" |
+| `careStartDate` | string | ✅ | 간병 시작일 (YYYY-MM-DD) | "2026-01-20" |
+| `careEndDate` | string | ✅ | 간병 종료일 (YYYY-MM-DD) | "2026-01-27" |
 | `location` | string | ✅ | 병원 위치 | "서울대학교병원 본관 501호" |
-| `patientPhoneNumber` | string | ❌ | 환자 연락처 (선택) | "010-1111-2222" |
+| `patientPhoneNumber` | string \| null | ❌ | 환자 연락처 (선택) | "010-1111-2222" |
 | `guardianPhoneNumber` | string | ✅ | 보호자 연락처 | "010-1234-5678" |
 | `status` | string | ✅ | 신청 상태 | "pending" (기본값) |
-| `createdAt` | Timestamp | ✅ | 생성 일시 | 2026-01-17 19:00:00 |
+| `createdAt` | any | ✅ | 생성 일시 (Firebase Timestamp) | Timestamp |
+| `updatedAt` | string | ❌ | 수정 일시 (ISO 8601) | "2026-01-20T10:00:00.000Z" |
+| `adminNotes` | string | ❌ | 관리자 메모 (선택) | "매칭 완료" |
 
 ## 💻 TypeScript 타입 정의
 
 ```typescript
-import { Timestamp } from 'firebase/firestore';
-
-interface CareRequest {
+export interface CareRequest {
   id: string;
   userId: string;
   patientName: string;
   guardianName: string;
   patientCondition: string;
-  careStartDate: string;  // "YYYY-MM-DD" 형식
-  careEndDate: string;    // "YYYY-MM-DD" 형식
+  careStartDate: string; // "YYYY-MM-DD" 형식
+  careEndDate: string; // "YYYY-MM-DD" 형식
   location: string;
   patientPhoneNumber?: string | null;
   guardianPhoneNumber: string;
-  status: string;  // "pending" | "confirmed" | "completed" | "cancelled"
-  createdAt: Timestamp;
+  status: 'pending' | 'consulting' | 'matched' | 'cancelled';
+  createdAt: any; // Firebase Timestamp
+  updatedAt?: string; // ISO 8601 format
+  adminNotes?: string; // 관리자 메모
 }
-
-// Firestore에서 읽을 때 (documentId는 이미 id 필드에 포함)
-type CareRequestDocument = CareRequest;
-```
-
-## 🤖 Kotlin 데이터 클래스
-
-```kotlin
-import com.google.firebase.Timestamp
-
-data class CareRequest(
-    val id: String = "",
-    val userId: String = "",
-    val patientName: String = "",
-    val guardianName: String = "",
-    val patientCondition: String = "",
-    val careStartDate: String = "",
-    val careEndDate: String = "",
-    val location: String = "",
-    val patientPhoneNumber: String? = null,
-    val guardianPhoneNumber: String = "",
-    val status: String = "pending",
-    val createdAt: Timestamp = Timestamp.now()
-)
 ```
 
 ## 📝 예시 데이터
@@ -105,37 +83,83 @@ const q = query(
 const snapshot = await getDocs(q);
 const requests = snapshot.docs.map(doc => ({
   ...doc.data(),
-  id: doc.id  // id는 이미 데이터에 포함되어 있지만, documentId로 덮어쓰기
+  id: doc.id
 } as CareRequest));
-```
-
-### Kotlin (앱)
-```kotlin
-// 특정 사용자의 신청 목록 조회
-firestore.collection("care_requests")
-    .whereEqualTo("userId", currentUserId)
-    .orderBy("createdAt", Query.Direction.DESCENDING)
-    .get()
-    .await()
 ```
 
 ## 📌 주의사항
 
 1. **날짜 형식**: `careStartDate`, `careEndDate`는 문자열 형식 ("YYYY-MM-DD")
 2. **전화번호 형식**: "010-XXXX-XXXX" 형식으로 저장
-3. **status 값**: "pending" (기본값), "confirmed", "completed", "cancelled"
+3. **status 값**: "pending" (기본값), "consulting", "matched", "cancelled"
 4. **patientPhoneNumber**: 선택 필드이므로 `null` 또는 `undefined` 가능
-5. **id 필드**: Firestore 문서 ID와 동일하게 저장 (중복이지만 쿼리 편의성을 위해)
+5. **createdAt**: Firebase Timestamp 객체로 저장됨
+6. **날짜 표시**: Timestamp를 표시할 때는 `toLocaleDateString()` 사용
 
 ## 🔄 상태 관리
 
 ### status 필드 값
 - `pending`: 신청 대기 중 (기본값)
-- `confirmed`: 매칭 확정
-- `completed`: 간병 완료
+- `consulting`: 상담 중 - 관리자가 검토 중
+- `matched`: 매칭 완료 - 간병사 배정 완료
 - `cancelled`: 취소됨
 
-### 향후 확장 가능 필드
+### 상태 전환 흐름
+```
+pending → consulting → matched
+   ↓
+cancelled (언제든지 가능)
+```
+
+## 🔐 보안 규칙 (Firestore Security Rules)
+
+```javascript
+match /care_requests/{requestId} {
+  // 읽기: 본인 또는 관리자만
+  allow read: if request.auth != null && 
+                 (resource.data.userId == request.auth.uid || 
+                  get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+  
+  // 생성: 인증된 사용자만
+  allow create: if request.auth != null && 
+                   request.resource.data.userId == request.auth.uid;
+  
+  // 수정: 관리자만 (status, adminNotes 변경)
+  allow update: if request.auth != null && 
+                   get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+  
+  // 삭제: 관리자만
+  allow delete: if request.auth != null && 
+                   get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+}
+```
+
+## 📊 통계 및 분석
+
+### 유용한 쿼리
+```typescript
+// 상태별 신청 수
+const pendingRequests = await getDocs(
+  query(
+    collection(db, 'care_requests'),
+    where('status', '==', 'pending')
+  )
+);
+
+// 특정 기간 신청
+const recentRequests = await getDocs(
+  query(
+    collection(db, 'care_requests'),
+    where('createdAt', '>=', startDate),
+    where('createdAt', '<=', endDate),
+    orderBy('createdAt', 'desc')
+  )
+);
+```
+
+## 🎯 향후 확장 가능 필드
 - `matchedCaregiverId`: 매칭된 간병사 ID
-- `updatedAt`: 마지막 수정 일시
-- `notes`: 관리자 메모
+- `estimatedCost`: 예상 비용
+- `actualCost`: 실제 비용
+- `rating`: 평점 (간병 완료 후)
+- `review`: 리뷰 (간병 완료 후)
